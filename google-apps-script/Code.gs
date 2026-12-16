@@ -224,6 +224,8 @@ function apiCreateOrder(initData, payload) {
   payload = payload || {};
   if (!String(payload.projectName || '').trim()) throw new Error('نام پروژه الزامی است.');
   if (!String(payload.projectType || '').trim()) throw new Error('نوع خدمات را انتخاب کنید.');
+  const area = payload.area === undefined || payload.area === '' ? 0 : Number(payload.area);
+  if (!isFinite(area) || area < 0 || area > 100000000) throw new Error('متراژ پروژه معتبر نیست.');
   const id = Utilities.getUuid();
   const now = new Date().toISOString();
   const record = {
@@ -232,7 +234,7 @@ function apiCreateOrder(initData, payload) {
     province:clean_(payload.province || profile.province, 80),
     city:clean_(payload.city || profile.city, 80),
     projectType:clean_(payload.projectType, 80),
-    area:Number(payload.area || 0),
+    area:area,
     floors:clean_(payload.floors || '', 30),
     description:clean_(payload.description || '', 3000),
     status:'در انتظار بررسی مدیریت',
@@ -240,13 +242,12 @@ function apiCreateOrder(initData, payload) {
     progress:0, startDate:'', endDate:'', controlApproved:false,
     createdAt:now, updatedAt:now
   };
-  appendRecord_('Orders', record);
   const files = saveUploads_(payload.files || [], id, userId, 'project');
+  appendRecord_('Orders', record);
   notifyAdmins_('🆕 سفارش طراحی جدید\nپروژه: '+record.projectName+'\nمشتری: '+profile.firstName+' '+profile.lastName+'\nشناسه سفارش: '+id);
   audit_(userId, 'create_order', id, record.projectName);
   return { success:true, order:record, files:files };
 }
-
 function apiSubmitPayment(initData, payload) {
   const auth = authenticate_(initData);
   payload = payload || {};
@@ -281,6 +282,14 @@ function apiSendMessage(initData, payload) {
     role = 'admin';
     targetId = String(payload.telegramId || '');
     if (!targetId) throw new Error('مشتری پیام مشخص نشده است.');
+    if (!findRecord_('Users', 'telegramId', targetId)) {
+      throw new Error('مشتری با این شناسه تلگرام در سامانه ثبت نشده است.');
+    }
+  } else if (orderId) {
+    const order = findRecord_('Orders', 'id', orderId);
+    if (!order || String(order.telegramId) !== String(auth.user.id)) {
+      throw new Error('این پروژه متعلق به حساب شما نیست.');
+    }
   }
   const record = {
     id:Utilities.getUuid(), orderId:orderId, telegramId:targetId,
@@ -296,8 +305,6 @@ function apiSendMessage(initData, payload) {
   audit_(String(auth.user.id), 'send_message', record.id, role);
   return {success:true, message:record};
 }
-
-/** Admin-only APIs. */
 function apiAdminUpdateOrder(initData, payload) {
   const auth = authenticate_(initData);
   requireAdmin_(auth.user.id);
@@ -384,11 +391,18 @@ function apiAdminAddInstallment(initData, payload) {
   const order = findRecord_('Orders', 'id', String(payload.orderId || ''));
   if (!order) throw new Error('پروژه پیدا نشد.');
   const amount = Number(payload.amount || 0);
-  if (!(amount > 0) || !payload.dueDate) throw new Error('مبلغ و تاریخ سررسید الزامی است.');
+  const dueDate = String(payload.dueDate || '');
+  if (!(amount > 0) || !isFinite(amount) || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+    throw new Error('مبلغ معتبر و تاریخ سررسید الزامی است.');
+  }
+  const parsedDate = new Date(dueDate + 'T00:00:00Z');
+  if (isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0,10) !== dueDate) {
+    throw new Error('تاریخ سررسید معتبر نیست.');
+  }
   const record = {
     id:Utilities.getUuid(), orderId:order.id, telegramId:order.telegramId,
     title:clean_(payload.title || 'قسط',80), amount:amount,
-    dueDate:String(payload.dueDate), status:'پرداخت‌نشده',
+    dueDate:dueDate, status:'پرداخت‌نشده',
     reminderSentFor:'', createdAt:new Date().toISOString()
   };
   appendRecord_('Installments', record);
@@ -396,7 +410,6 @@ function apiAdminAddInstallment(initData, payload) {
   audit_(String(auth.user.id), 'add_installment', record.id, order.id);
   return {success:true, installment:record};
 }
-
 function apiAdminUpdateProduct(initData, payload) {
   const auth = authenticate_(initData);
   requireAdmin_(auth.user.id);
@@ -572,27 +585,58 @@ function saveUploads_(files, orderId, telegramId, category) {
   if (!Array.isArray(files)) throw new Error('ساختار فایل‌ها معتبر نیست.');
   if (files.length > CP.MAX_FILES) throw new Error('حداکثر '+CP.MAX_FILES+' فایل را در هر بار ارسال کنید.');
   if (!files.length) return [];
+
+  // Validate and decode every file before writing anything to Drive.
+  const mimeByExtension = {
+    pdf:'application/pdf',
+    png:'image/png',
+    jpg:'image/jpeg',
+    jpeg:'image/jpeg',
+    webp:'image/webp',
+    zip:'application/zip',
+    rar:'application/vnd.rar',
+    doc:'application/msword',
+    docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls:'application/vnd.ms-excel',
+    xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    dwg:'application/octet-stream',
+    dxf:'application/octet-stream'
+  };
+  let total = 0;
+  const prepared = files.map(f => {
+    if (!f || typeof f !== 'object') throw new Error('ساختار فایل معتبر نیست.');
+    const name = String(f.name || 'upload.bin')
+      .replace(/[\\/:*?"<>|]/g, '_').trim().slice(0,160);
+    const match = name.match(/\.([^.]+)$/);
+    const extension = match ? match[1].toLowerCase() : '';
+    const mime = mimeByExtension[extension];
+    if (!mime) throw new Error('نوع فایل پشتیبانی نمی‌شود: '+name);
+    const encoded = String(f.data || '');
+    if (!encoded || encoded.length > Math.ceil(CP.MAX_FILE_BYTES / 3) * 4 + 8) {
+      throw new Error('حجم یا محتوای فایل معتبر نیست: '+name);
+    }
+    const bytes = Utilities.base64Decode(encoded);
+    if (!bytes.length || bytes.length > CP.MAX_FILE_BYTES) {
+      throw new Error('هر فایل باید حداکثر ۸ مگابایت باشد: '+name);
+    }
+    total += bytes.length;
+    if (total > 20*1024*1024) {
+      throw new Error('مجموع حجم فایل‌های هر ارسال نباید بیشتر از ۲۰ مگابایت باشد.');
+    }
+    return {name:name, mime:mime, bytes:bytes};
+  });
+
   const folderId = PropertiesService.getScriptProperties().getProperty('UPLOAD_FOLDER_ID');
   if (!folderId) throw new Error('پوشه فایل‌ها ساخته نشده است؛ setupCivilPlus را اجرا کنید.');
   const folder = DriveApp.getFolderById(folderId);
-  let total = 0;
   const saved = [];
-  files.forEach(f => {
-    const name = clean_(f.name || 'upload.bin',160);
-    const mime = String(f.mimeType || 'application/octet-stream');
-    const allowed = /^(application\/pdf|image\/(png|jpeg|webp)|application\/zip|application\/x-zip-compressed|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet)|application\/vnd\.ms-excel|application\/acaddwg|application\/octet-stream)$/i.test(mime);
-    if (!allowed && !/\.(dwg|dxf|pdf|zip|rar|png|jpe?g|webp|docx?|xlsx?)$/i.test(name)) {
-      throw new Error('نوع فایل پشتیبانی نمی‌شود: '+name);
-    }
-    const bytes = Utilities.base64Decode(String(f.data || ''));
-    total += bytes.length;
-    if (bytes.length > CP.MAX_FILE_BYTES || total > 20*1024*1024) throw new Error('حجم فایل‌ها بیش از حد مجاز است. هر فایل حداکثر ۸ مگابایت و مجموع هر ارسال حداکثر ۲۰ مگابایت.');
-    const blob = Utilities.newBlob(bytes, mime, name);
+  prepared.forEach(item => {
+    const blob = Utilities.newBlob(item.bytes, item.mime, item.name);
     const file = folder.createFile(blob);
     file.setDescription('CivilPlus | '+category+' | order='+orderId+' | telegram='+telegramId);
     const record = {
       id:Utilities.getUuid(), orderId:orderId, telegramId:telegramId,
-      fileName:name, mimeType:mime, driveFileId:file.getId(),
+      fileName:item.name, mimeType:item.mime, driveFileId:file.getId(),
       driveUrl:file.getUrl(), category:category, createdAt:new Date().toISOString()
     };
     appendRecord_('Files', record);
@@ -600,7 +644,6 @@ function saveUploads_(files, orderId, telegramId, category) {
   });
   return saved;
 }
-
 function dashboardStats_() {
   const users=readRecords_('Users');
   const orders=readRecords_('Orders');
