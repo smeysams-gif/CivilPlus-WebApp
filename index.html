@@ -8,10 +8,11 @@
 <style>
 *{box-sizing:border-box}
 :root{
+color-scheme:dark;
 --gold:#e4ba60;
 --light:#ffe4a0;
 --dark:#090a0d;
---muted:#a9a39a;
+--muted:#aaa39a;
 }
 body{
 margin:0;
@@ -24,104 +25,142 @@ max-width:560px;
 margin:auto;
 padding:20px 18px 100px;
 min-height:100vh;
-background:radial-gradient(ellipse at top,#352817 0%,#090a0d 48%);
+background:radial-gradient(ellipse at top,#352817,#090a0d 45%);
 }
-header{text-align:center;padding:15px 0 25px}
+header{text-align:center;padding:12px 0 20px}
 .logo{
-width:130px;
-height:130px;
+width:125px;
+height:125px;
 object-fit:contain;
 border-radius:50%;
-filter:drop-shadow(0 0 20px #c79b4244);
+filter:drop-shadow(0 0 18px #c79b4244);
 }
-h1{
-font-size:25px;
-letter-spacing:2px;
-color:var(--light);
-margin:18px 0 8px;
-}
-.subtitle{color:var(--muted);font-size:12px}
+h1{font-size:23px;color:var(--light);letter-spacing:2px}
+h2{font-size:19px;color:var(--gold)}
+h3{font-size:15px;color:var(--light)}
+p{font-size:12px;color:var(--muted);line-height:2}
 .line{
 height:1px;
 margin:20px 0;
 background:linear-gradient(90deg,transparent,#b58a40,transparent);
 }
-.welcome{
-font-size:19px;
-color:var(--light);
-margin-bottom:8px;
-}
-.description{
-color:var(--muted);
-font-size:12px;
-line-height:2;
-margin-bottom:20px;
-}
 button{
 font-family:inherit;
 cursor:pointer;
 color:var(--light);
+border:1px solid #806436;
+border-radius:15px;
+background:linear-gradient(135deg,#272117,#111318);
 }
 .service{
 width:100%;
 display:flex;
 align-items:center;
-gap:15px;
-padding:22px 15px;
-margin-bottom:14px;
-border:1px solid #806436;
-border-radius:18px;
-background:linear-gradient(135deg,#272117,#111318);
+gap:13px;
+padding:18px 13px;
+margin:12px 0;
 text-align:right;
-box-shadow:0 6px 20px #0005;
-}
-.service:hover,.tile:hover{
-border-color:var(--gold);
-background:#302717;
 }
 .symbol{
-width:48px;
-height:48px;
+width:45px;
+height:45px;
 display:grid;
 place-items:center;
 border:1px solid #98763b;
-border-radius:13px;
-background:#c59b3020;
+border-radius:12px;
 font-size:24px;
 flex-shrink:0;
 }
-.service strong{font-size:16px}
 .service small{
 display:block;
 font-size:11px;
-margin-top:9px;
+margin-top:7px;
 color:var(--muted);
-line-height:1.8;
 }
-.arrow{
-margin-right:auto;
-font-size:23px;
-color:var(--gold);
-}
-h2{font-size:19px;color:var(--gold)}
+.arrow{margin-right:auto;font-size:23px}
 .grid{
 display:grid;
 grid-template-columns:repeat(2,minmax(0,1fr));
-gap:12px;
+gap:10px;
 }
 .tile{
-min-height:105px;
-border:1px solid #544529;
-border-radius:15px;
-background:linear-gradient(145deg,#1d1b17,#111216);
-padding:15px 8px;
+min-height:100px;
+padding:12px 8px;
 font-size:12px;
 line-height:1.8;
 }
 .tile span{
 display:block;
-font-size:24px;
-margin-bottom:9px;
+font-size:25px;
+margin-bottom:8px;
+}
+.panel{
+padding:18px;
+border:1px solid #70572e;
+border-radius:17px;
+background:#151515;
+margin:15px 0;
+}
+label{
+display:block;
+color:var(--gold);
+font-size:12px;
+margin:15px 0 8px;
+}
+input,select,textarea{
+width:100%;
+font-family:inherit;
+font-size:14px;
+padding:13px;
+border:1px solid #665332;
+border-radius:10px;
+background:#0d0e11;
+color:#fff;
+outline:none;
+}
+input:focus,select:focus{
+border-color:var(--gold);
+}
+input[type=checkbox]{width:auto}
+.check{
+display:flex;
+align-items:center;
+gap:9px;
+line-height:2;
+}
+.primary{
+width:100%;
+margin-top:20px;
+padding:15px;
+background:linear-gradient(135deg,#b78c37,#f5d789);
+color:#14110b;
+font-weight:bold;
+}
+.product{
+border:1px solid #665332;
+background:#191815;
+border-radius:15px;
+padding:14px;
+margin:12px 0;
+}
+.track{
+height:8px;
+border-radius:10px;
+background:#393328;
+overflow:hidden;
+}
+.fill{
+height:100%;
+background:linear-gradient(90deg,#af8133,#ffe4a0);
+}
+.notice{
+border:1px solid #70572e;
+border-radius:12px;
+padding:13px;
+margin:14px 0;
+font-size:12px;
+color:var(--gold);
+line-height:2;
 }
 nav{
 position:fixed;
@@ -138,145 +177,275 @@ padding:12px 4px 18px;
 }
 nav button{
 border:0;
-background:transparent;
+background:none;
 font-size:10px;
 }
-nav span{display:block;font-size:23px;margin-bottom:5px}
-nav button.active{color:#fff0b9}
-.notice{
-padding:15px;
-border:1px solid #625033;
-border-radius:12px;
-color:var(--gold);
-font-size:12px;
-line-height:2;
-margin-top:20px;
+nav span{
+display:block;
+font-size:23px;
+margin-bottom:5px;
 }
 footer{
 text-align:center;
-margin-top:28px;
+margin-top:30px;
 font-size:10px;
-letter-spacing:2px;
 color:#99845e;
 }
-section[hidden],.notice[hidden]{display:none}
+[hidden]{display:none!important}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <main>
 <header>
 <img class="logo" src="logo.png" alt="CivilPlus Group">
 <h1>CIVIL PLUS GROUP</h1>
-<div class="subtitle">STRUCTURAL ENGINEERING & SOFTWARE</div>
+<p>مرکز تخصصی مهندسی سازه و نرم‌افزار</p>
 <div class="line"></div>
 </header>
 
 <section id="home">
-<div class="welcome">مهندس عزیز، خوش آمدید</div>
-<div class="description">
-مرکز تخصصی خدمات مهندسی سازه و نرم‌افزار سیویل پلاس
-</div>
+<h2>به سیویل پلاس خوش آمدید</h2>
 
 <button class="service" onclick="go('software')">
-<div class="symbol">💻</div>
-<div>
-<strong>خدمات نرم‌افزار</strong>
-<small>خرید، مدیریت اشتراک، آموزش و پشتیبانی</small>
-</div>
-<div class="arrow">‹</div>
+<span class="symbol">💻</span>
+<div>نرم‌افزارهای سیویل پلاس
+<small>مشاهده درصد پیشرفت توسعه محصولات</small>
+</div><span class="arrow">‹</span>
 </button>
 
 <button class="service" onclick="go('design')">
-<div class="symbol">🏗</div>
-<div>
-<strong>خدمات طراحی سازه</strong>
-<small>استعلام هزینه، ثبت سفارش و پیگیری پروژه</small>
-</div>
-<div class="arrow">‹</div>
+<span class="symbol">🏗</span>
+<div>خدمات طراحی سازه
+<small>ثبت سفارش، استعلام و پیگیری پروژه</small>
+</div><span class="arrow">‹</span>
 </button>
 
 <button class="service" onclick="go('account')">
-<div class="symbol">👤</div>
-<div>
-<strong>پنل اختصاصی من</strong>
-<small>مدیریت پروژه‌ها، اشتراک و امور مالی</small>
-</div>
-<div class="arrow">‹</div>
+<span class="symbol">👤</span>
+<div>پنل اختصاصی مشتریان
+<small>مدیریت حساب، پروژه‌ها و پرداخت‌ها</small>
+</div><span class="arrow">‹</span>
+</button>
+
+<button class="service" onclick="go('register')">
+<span class="symbol">📝</span>
+<div>ثبت‌نام و احراز هویت
+<small>تکمیل اطلاعات حساب کاربری</small>
+</div><span class="arrow">‹</span>
+</button>
+
+<button class="service" onclick="bot('support')">
+<span class="symbol">🎧</span>
+<div>ارتباط با مشتریان
+<small>پشتیبانی و ارتباط با مدیریت</small>
+</div><span class="arrow">‹</span>
 </button>
 </section>
 
-<section id="software" hidden>
-<h2>خدمات نرم‌افزار CivilPlus</h2>
-<div class="grid">
-<button class="tile" onclick="preview()"><span>🛒</span>خرید و تمدید اشتراک</button>
-<button class="tile" onclick="preview()"><span>🔑</span>اشتراک من</button>
-<button class="tile" onclick="preview()"><span>📥</span>دانلود نرم‌افزار</button>
-<button class="tile" onclick="preview()"><span>🎓</span>مرکز آموزش</button>
-<button class="tile" onclick="preview()"><span>🤖</span>دستیار هوشمند</button>
-<button class="tile" onclick="preview()"><span>🎧</span>پشتیبانی</button>
-<button class="tile" onclick="preview()"><span>🔄</span>انتقال لایسنس</button>
-<button class="tile" onclick="go('home')"><span>↩</span>بازگشت</button>
+<section id="register" hidden>
+<h2>ثبت‌نام و احراز هویت</h2>
+<p>لطفاً اطلاعات حساب کاربری خود را تکمیل نمایید.</p>
+<div class="panel">
+<form id="registerForm">
+
+<label for="firstName">نام</label>
+<input id="firstName" required maxlength="80"
+placeholder="نام خود را وارد کنید">
+
+<label for="lastName">نام خانوادگی</label>
+<input id="lastName" required maxlength="100"
+placeholder="نام خانوادگی">
+
+<label for="phone">شماره تلفن همراه</label>
+<input id="phone" type="tel" dir="ltr"
+inputmode="numeric" required
+placeholder="09xxxxxxxxx"
+pattern="09[0-9]{9}">
+
+<label for="province">استان</label>
+<input id="province" required maxlength="60"
+placeholder="استان محل سکونت">
+
+<label for="city">شهر</label>
+<input id="city" required maxlength="60"
+placeholder="شهر محل سکونت">
+
+<label for="kind">نوع مشتری</label>
+<select id="kind" required>
+<option value="">انتخاب کنید</option>
+<option value="person">شخص حقیقی</option>
+<option value="company">شخص حقوقی</option>
+</select>
+
+<p>اطلاعات ثبت‌نام برای بررسی حساب توسط مدیریت استفاده خواهد شد.</p>
+
+<label class="check">
+<input type="checkbox" required>
+با بررسی اطلاعات ثبت‌نام توسط مدیریت موافقم.
+</label>
+
+<button class="primary" type="submit">
+ثبت‌نام و ارسال برای بررسی
+</button>
+</form>
+
+<div class="notice" id="registerNotice">
+نسخه آزمایشی فرم؛ هنوز به پایگاه داده متصل نیست.
+لطفاً فقط اطلاعات نمونه وارد کنید.
+</div>
 </div>
 </section>
 
+<section id="software" hidden>
+<h2>پیشرفت توسعه نرم‌افزارها</h2>
+<p>خرید و دانلود پس از انتشار رسمی فعال خواهد شد.</p>
+<div id="products"></div>
+<button class="service" onclick="bot('products')">
+مشاهده آخرین وضعیت از ربات
+</button>
+</section>
+
 <section id="design" hidden>
-<h2>خدمات تخصصی طراحی سازه</h2>
+<h2>خدمات طراحی سازه</h2>
+<div class="notice">
+طراحی سازه‌های بتنی و فولادی، تهیه نقشه‌های اجرایی و محاسبات تخصصی
+</div>
 <div class="grid">
-<button class="tile" onclick="preview()"><span>📝</span>ثبت سفارش جدید</button>
-<button class="tile" onclick="preview()"><span>🧮</span>استعلام هزینه</button>
-<button class="tile" onclick="preview()"><span>📊</span>پیشرفت پروژه</button>
-<button class="tile" onclick="preview()"><span>📅</span>زمان‌بندی پروژه</button>
-<button class="tile" onclick="preview()"><span>✅</span>تأیید کنترل نقشه</button>
-<button class="tile" onclick="preview()"><span>💳</span>وضعیت مالی</button>
-<button class="tile" onclick="preview()"><span>📁</span>دریافت مدارک</button>
-<button class="tile" onclick="preview()"><span>👷</span>ارتباط با مهندس</button>
+<button class="tile" onclick="go('register')">
+<span>👤</span>ثبت‌نام و احراز هویت
+</button>
+<button class="tile" onclick="bot('order')">
+<span>📝</span>ثبت سفارش طراحی
+</button>
+<button class="tile" onclick="bot('quote')">
+<span>🧮</span>استعلام هزینه
+</button>
+<button class="tile" onclick="bot('account')">
+<span>📊</span>پیشرفت پروژه
+</button>
+<button class="tile" onclick="bot('account')">
+<span>📅</span>زمان‌بندی پروژه
+</button>
+<button class="tile" onclick="bot('account')">
+<span>✅</span>تأیید کنترل نقشه
+</button>
+<button class="tile" onclick="bot('account')">
+<span>💳</span>وضعیت مالی
+</button>
+<button class="tile" onclick="bot('support')">
+<span>👷</span>ارتباط با مهندس
+</button>
 </div>
 </section>
 
 <section id="account" hidden>
-<h2>پنل اختصاصی مشتری</h2>
+<h2>پنل اختصاصی مشتریان</h2>
 <div class="grid">
-<button class="tile" onclick="preview()"><span>👤</span>اطلاعات کاربری</button>
-<button class="tile" onclick="preview()"><span>🏢</span>پروژه‌های من</button>
-<button class="tile" onclick="preview()"><span>🔐</span>لایسنس‌های من</button>
-<button class="tile" onclick="preview()"><span>💳</span>سوابق پرداخت</button>
-<button class="tile" onclick="preview()"><span>🔔</span>اعلان‌ها</button>
-<button class="tile" onclick="preview()"><span>💬</span>پیام‌های پشتیبانی</button>
+<button class="tile" onclick="go('register')">
+<span>👤</span>تکمیل اطلاعات حساب
+</button>
+<button class="tile" onclick="bot('account')">
+<span>🏢</span>پروژه‌های من
+</button>
+<button class="tile" onclick="bot('account')">
+<span>📊</span>پیشرفت پروژه
+</button>
+<button class="tile" onclick="bot('account')">
+<span>💳</span>سوابق پرداخت
+</button>
+<button class="tile" onclick="go('software')">
+<span>💻</span>نرم‌افزارها
+</button>
+<button class="tile" onclick="bot('support')">
+<span>💬</span>پشتیبانی
+</button>
 </div>
 </section>
-
-<div class="notice" id="notice" hidden>
-این بخش فعلاً در مرحله توسعه است.
-</div>
 
 <footer>
 CIVILPLUS GROUP © 2026
 <br><br>
-VERSION 1.0 — DESIGN PREVIEW
+VERSION 1.2
 </footer>
 </main>
 
 <nav>
-<button data-page="home" onclick="go('home')"><span>⌂</span>خانه</button>
-<button data-page="software" onclick="go('software')"><span>💻</span>نرم‌افزار</button>
-<button data-page="design" onclick="go('design')"><span>🏗</span>طراحی سازه</button>
-<button data-page="account" onclick="go('account')"><span>👤</span>حساب من</button>
+<button onclick="go('home')"><span>⌂</span>خانه</button>
+<button onclick="go('software')"><span>💻</span>نرم‌افزار</button>
+<button onclick="go('design')"><span>🏗</span>طراحی سازه</button>
+<button onclick="go('account')"><span>👤</span>حساب من</button>
 </nav>
 
 <script>
+const tg=window.Telegram?.WebApp;
+try{tg?.ready();tg?.expand();}catch(e){}
+
 function go(id){
 document.querySelectorAll('section').forEach(s=>{
 s.hidden=s.id!==id;
 });
-document.querySelectorAll('nav button').forEach(b=>{
-b.classList.toggle('active',b.dataset.page===id);
-});
-document.getElementById('notice').hidden=true;
 window.scrollTo(0,0);
 }
-function preview(){
-document.getElementById('notice').hidden=false;
+
+function bot(key){
+const url='https://t.me/CivilPlus_Official_bot?start='+encodeURIComponent(key);
+if(tg?.initData){
+tg.openTelegramLink(url);
+tg.close();
+}else{
+location.href=url;
 }
+}
+
+document.getElementById('registerForm')
+.addEventListener('submit',function(e){
+e.preventDefault();
+document.getElementById('registerNotice').textContent=
+'فرم بررسی شد. ثبت واقعی اطلاعات پس از اتصال به سرور فعال خواهد شد. هیچ اطلاعاتی ارسال نشده است.';
+});
+
+function renderProducts(items){
+const root=document.getElementById('products');
+root.replaceChildren();
+items.slice(0,4).forEach((p,i)=>{
+const card=document.createElement('article');
+card.className='product';
+const h=document.createElement('h3');
+h.textContent=p.name||'نرم‌افزار '+(i+1);
+card.append(h);
+const text=document.createElement('p');
+const valid=typeof p.percent==='number' &&
+p.percent>=0 && p.percent<=100;
+text.textContent=valid?
+'پیشرفت توسعه: '+p.percent+'٪':
+'درصد پیشرفت هنوز اعلام نشده';
+card.append(text);
+if(valid){
+const track=document.createElement('div');
+track.className='track';
+const fill=document.createElement('div');
+fill.className='fill';
+fill.style.width=p.percent+'%';
+track.append(fill);
+card.append(track);
+}
+root.append(card);
+});
+}
+
+renderProducts(
+Array.from({length:4},(_,i)=>({
+name:'نرم‌افزار '+(i+1),
+percent:null
+}))
+);
+
+fetch('products.json?v='+Date.now(),{cache:'no-store'})
+.then(r=>{if(!r.ok)throw Error();return r.json()})
+.then(a=>{if(Array.isArray(a)&&a.length===4)renderProducts(a)})
+.catch(()=>{});
+
 go('home');
 </script>
 </body>
