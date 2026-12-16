@@ -1,0 +1,51 @@
+name: Validate CivilPlus portal
+
+on:
+  pull_request:
+    paths:
+      - "google-apps-script/**"
+      - ".github/workflows/validate-civilplus-portal.yml"
+  push:
+    branches:
+      - main
+      - feature/customer-project-portal
+    paths:
+      - "google-apps-script/**"
+      - ".github/workflows/validate-civilplus-portal.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Validate Apps Script and Mini App syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Apps Script backend syntax
+        run: |
+          cp google-apps-script/Code.gs /tmp/CivilPlusCode.js
+          node --check /tmp/CivilPlusCode.js
+
+      - name: Check Mini App JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('google-apps-script/Index.html', 'utf8');
+          const blocks = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (blocks.length !== 1) {
+            throw new Error(`Expected exactly one inline script; found ${blocks.length}`);
+          }
+          fs.writeFileSync('/tmp/CivilPlusPortal.js', blocks[0][1]);
+          NODE
+          node --check /tmp/CivilPlusPortal.js
+
+      - name: Validate Apps Script manifest
+        run: node -e "JSON.parse(require('node:fs').readFileSync('google-apps-script/appsscript.json', 'utf8'))"
