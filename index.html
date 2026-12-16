@@ -448,5 +448,112 @@ fetch('products.json?v='+Date.now(),{cache:'no-store'})
 
 go('home');
 </script>
+  
+<script>
+(async function initIranLocations(){
+
+const oldProvince = document.getElementById('province');
+const oldCity = document.getElementById('city');
+
+const province = document.createElement('select');
+const city = document.createElement('select');
+
+province.id = 'province';
+province.name = 'province';
+province.required = true;
+province.disabled = true;
+
+city.id = 'city';
+city.name = 'city';
+city.required = true;
+city.disabled = true;
+
+oldProvince.replaceWith(province);
+oldCity.replaceWith(city);
+
+province.add(new Option('در حال دریافت استان‌ها...', ''));
+city.add(new Option('ابتدا استان را انتخاب کنید', ''));
+
+const status = document.createElement('p');
+city.after(status);
+
+const base =
+'https://raw.githubusercontent.com/sajaddp/list-of-cities-in-Iran/main/dist/json/';
+
+async function load(file){
+    const response = await fetch(base + file);
+    if(!response.ok) throw new Error('Data unavailable');
+    return response.json();
+}
+
+try {
+
+    const [provinces, cities] = await Promise.all([
+        load('provinces.json'),
+        load('cities-filtered.json')
+    ]);
+
+    if(provinces.length !== 31 || !cities.length){
+        throw new Error('Incomplete data');
+    }
+
+    provinces.sort((a,b)=>
+        a.name.localeCompare(b.name,'fa')
+    );
+
+    province.replaceChildren();
+    province.add(new Option('استان را انتخاب کنید',''));
+
+    provinces.forEach(p=>{
+        province.add(new Option(p.name,p.name));
+    });
+
+    province.disabled = false;
+
+    province.addEventListener('change',()=>{
+
+        city.replaceChildren();
+        city.disabled = true;
+
+        city.add(new Option(
+            province.value ?
+            'شهر را انتخاب کنید' :
+            'ابتدا استان را انتخاب کنید',
+            ''
+        ));
+
+        const selected = provinces.find(
+            p=>p.name===province.value
+        );
+
+        if(!selected) return;
+
+        const availableCities = cities
+            .filter(c=>String(c.province_id)===String(selected.id))
+            .sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+
+        availableCities.forEach(c=>{
+            city.add(new Option(c.name,c.name));
+        });
+
+        city.disabled = availableCities.length === 0;
+    });
+
+    status.textContent = '';
+
+} catch(error){
+
+    province.replaceChildren();
+    province.add(new Option('خطا در دریافت استان‌ها',''));
+    province.disabled = true;
+    city.disabled = true;
+
+    status.textContent =
+    'فهرست شهرها دریافت نشد. لطفاً صفحه را دوباره بارگذاری کنید.';
+
+}
+
+})();
+</script>
 </body>
 </html>
