@@ -31,6 +31,10 @@ function doGet() {
 function setupCivilPlus() {
   assertOwnerExecution_();
   const props = PropertiesService.getScriptProperties();
+  const effectiveEmail = String(Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
+  if (effectiveEmail && !props.getProperty('OWNER_EMAIL')) {
+    props.setProperty('OWNER_EMAIL', effectiveEmail);
+  }
   let dbId = props.getProperty('DB_ID');
   let ss;
   if (dbId) {
@@ -111,9 +115,12 @@ function getCivilPlusSetupStatus() {
  * active user's email is unavailable or differs from the deploying owner.
  */
 function assertOwnerExecution_() {
+  const props = PropertiesService.getScriptProperties();
   const activeEmail = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
   const effectiveEmail = String(Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
-  if (!activeEmail || !effectiveEmail || activeEmail !== effectiveEmail) {
+  const ownerEmail = String(props.getProperty('OWNER_EMAIL') || '').trim().toLowerCase();
+  if (!activeEmail || !effectiveEmail || activeEmail !== effectiveEmail ||
+      (ownerEmail && effectiveEmail !== ownerEmail)) {
     throw new Error('این عملیات فقط توسط مالک پروژه از ویرایشگر Google Apps Script قابل اجراست.');
   }
 }
@@ -335,32 +342,41 @@ function apiAdminReviewPayment(initData, payload) {
   const auth = authenticate_(initData);
   requireAdmin_(auth.user.id);
   payload = payload || {};
-  const payment = findRecord_('Payments', 'id', String(payload.paymentId || ''));
-  if (!payment) throw new Error('پرداخت پیدا نشد.');
-  if (payment.status !== 'در انتظار تأیید') throw new Error('این پرداخت قبلاً بررسی شده است.');
   const approved = !!payload.approved;
   const now = new Date().toISOString();
-  updateRecord_('Payments', payment.id, {
-    status:approved ? 'تأیید شد' : 'رد شد',
-    adminNote:clean_(payload.adminNote || '',500),
-    reviewedAt:now
-  });
-  const order = findRecord_('Orders', 'id', payment.orderId);
-  if (approved && order) {
-    const paid = Number(order.paidAmount || 0) + Number(payment.amount || 0);
-    const quote = Number(order.quoteAmount || 0);
-    updateRecord_('Orders', order.id, {
-      paidAmount:paid, balance:Math.max(0, quote-paid), updatedAt:now
+  let payment, order;
+
+  // Serialize payment review so simultaneous admin clicks cannot credit a receipt twice.
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    payment = findRecord_('Payments', 'id', String(payload.paymentId || ''));
+    if (!payment) throw new Error('پرداخت پیدا نشد.');
+    if (payment.status !== 'در انتظار تأیید') throw new Error('این پرداخت قبلاً بررسی شده است.');
+    updateRecord_('Payments', payment.id, {
+      status:approved ? 'تأیید شد' : 'رد شد',
+      adminNote:clean_(payload.adminNote || '',500),
+      reviewedAt:now
     });
+    order = findRecord_('Orders', 'id', payment.orderId);
+    if (approved && order) {
+      const paid = Number(order.paidAmount || 0) + Number(payment.amount || 0);
+      const quote = Number(order.quoteAmount || 0);
+      updateRecord_('Orders', order.id, {
+        paidAmount:paid, balance:Math.max(0, quote-paid), updatedAt:now
+      });
+    }
+  } finally {
+    lock.releaseLock();
   }
+
   const message = approved
     ? '✅ پرداخت شما به مبلغ '+formatMoney_(payment.amount)+' برای پروژه تأیید شد.'
-    : '⚠️ پرداخت شما نیاز به بررسی مجدد دارد.\nتوضیح مدیریت: '+clean_(payload.adminNote || 'لطفاً با پشتیبانی تماس بگیرید.',500);
+    : '⚠️ پرداخت شما نیاز به بررسی مجدد دارد.\\nتوضیح مدیریت: '+clean_(payload.adminNote || 'لطفاً با پشتیبانی تماس بگیرید.',500);
   sendTelegramMessage_(payment.telegramId, message);
   audit_(String(auth.user.id), approved ? 'approve_payment' : 'reject_payment', payment.id, '');
   return {success:true};
 }
-
 function apiAdminAddInstallment(initData, payload) {
   const auth = authenticate_(initData);
   requireAdmin_(auth.user.id);
