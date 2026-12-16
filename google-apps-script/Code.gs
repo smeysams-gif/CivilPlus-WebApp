@@ -29,6 +29,7 @@ function doGet() {
 }
 
 function setupCivilPlus() {
+  assertOwnerExecution_();
   const props = PropertiesService.getScriptProperties();
   let dbId = props.getProperty('DB_ID');
   let ss;
@@ -75,10 +76,14 @@ function setupCivilPlus() {
     }));
   }
 
-  const triggers = ScriptApp.getProjectTriggers();
-  if (!triggers.some(t => t.getHandlerFunction() === 'sendPaymentReminders')) {
-    ScriptApp.newTrigger('sendPaymentReminders').timeBased().everyDays(1).atHour(9).create();
-  }
+  // Keep the scheduled handler private from google.script.run callers.
+  ScriptApp.getProjectTriggers().forEach(t => {
+    const handler = t.getHandlerFunction();
+    if (handler === 'sendPaymentReminders' || handler === 'sendPaymentReminders_') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('sendPaymentReminders_').timeBased().everyDays(1).atHour(9).create();
 
   return {
     success: true,
@@ -99,7 +104,22 @@ function getCivilPlusSetupStatus() {
   };
 }
 
+/**
+ * Blocks owner-only maintenance functions when they are invoked by visitors
+ * through the public Web App. In the Apps Script editor, active and effective
+ * users are the project owner; for an anonymous/public Web App visitor the
+ * active user's email is unavailable or differs from the deploying owner.
+ */
+function assertOwnerExecution_() {
+  const activeEmail = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
+  const effectiveEmail = String(Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
+  if (!activeEmail || !effectiveEmail || activeEmail !== effectiveEmail) {
+    throw new Error('این عملیات فقط توسط مالک پروژه از ویرایشگر Google Apps Script قابل اجراست.');
+  }
+}
+
 function configureTelegramMenu() {
+  assertOwnerExecution_();
   const props = PropertiesService.getScriptProperties();
   const token = props.getProperty('BOT_TOKEN');
   const url = props.getProperty('WEB_APP_URL');
@@ -115,6 +135,7 @@ function configureTelegramMenu() {
 }
 
 function testTelegramConnection() {
+  assertOwnerExecution_();
   const token = PropertiesService.getScriptProperties().getProperty('BOT_TOKEN');
   if (!token) throw new Error('BOT_TOKEN در Script Properties تنظیم نشده است.');
   return telegramRequest_('getMe', {});
@@ -394,6 +415,12 @@ function apiAdminDashboard(initData) {
 
 /** Daily trigger: sends one reminder when an unpaid installment is within 3 days of its due date. */
 function sendPaymentReminders() {
+  // Manual invocation is restricted to the project owner in the editor.
+  assertOwnerExecution_();
+  return sendPaymentReminders_();
+}
+
+function sendPaymentReminders_() {
   const rows = readRecords_('Installments');
   const today = new Date();
   const todayKey = Utilities.formatDate(today, 'Asia/Tehran', 'yyyy-MM-dd');
