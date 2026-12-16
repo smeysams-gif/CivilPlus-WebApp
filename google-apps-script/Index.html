@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11100e">
+  <title>CivilPlus | پنل مشتریان</title>
+  <style>
+    :root{--bg:#0d0d0e;--panel:#191816;--panel2:#211e18;--gold:#e5bd68;--gold2:#f8dfa0;--muted:#aaa39a;--line:#5e4a29;--green:#62c995;--red:#e77b7b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#352817 0,#11100e 48%,#0b0b0c 100%);color:#f7f2e8;font-family:Tahoma,Arial,sans-serif}
+    main{max-width:760px;min-height:100vh;margin:auto;padding:16px 16px 100px}
+    header{text-align:center;padding:10px 0 18px}.logo{width:88px;height:88px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 16px #c79b4260)}
+    h1{font-size:21px;color:var(--gold2);letter-spacing:1px;margin:9px 0}h2{font-size:19px;color:var(--gold);margin:8px 0}h3{font-size:14px;color:var(--gold2)}
+    p,.muted{color:var(--muted);font-size:12px;line-height:2}.line{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:15px 0}
+    button{font:inherit;cursor:pointer;color:var(--gold2);background:linear-gradient(135deg,#282219,#141414);border:1px solid var(--line);border-radius:14px;padding:13px}
+    button:disabled{opacity:.5;cursor:not-allowed}.primary{background:linear-gradient(135deg,#b78c37,#f5d789);color:#17120a;font-weight:bold;border:0;width:100%;margin-top:12px}
+    .secondary{width:100%;margin-top:8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .tile{min-height:98px;line-height:1.8;font-size:12px}.tile b{display:block;font-size:25px;margin-bottom:7px}
+    .service{display:flex;width:100%;align-items:center;text-align:right;gap:12px;margin:10px 0;padding:15px}.symbol{font-size:26px;width:42px}
+    .service small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.arrow{margin-right:auto}
+    .panel,.card{background:linear-gradient(145deg,#211e19,#141414);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+    label{display:block;color:var(--gold);font-size:12px;margin:13px 0 7px}
+    input,select,textarea{width:100%;border:1px solid #665332;border-radius:10px;background:#0d0e11;color:white;padding:12px;font:inherit;font-size:13px}
+    textarea{min-height:90px;resize:vertical}input[type=file]{padding:9px}
+    .row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.badge{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:5px 9px;color:var(--gold2);font-size:10px}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#211e18;border:1px solid var(--line);border-radius:13px;padding:13px}.stat strong{display:block;color:var(--gold2);font-size:22px;margin-top:8px}
+    .bar{height:8px;background:#3a3328;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#ae8134,#f8dfa0)}
+    .hidden{display:none!important}.notice{padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--gold2);font-size:12px;line-height:2;margin:12px 0}
+    .ok{color:var(--green)}.bad{color:var(--red)}.item{padding:12px 0;border-bottom:1px solid #3a3328}.item:last-child{border:0}
+    .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.actions button{font-size:11px;padding:8px 10px}
+    nav{position:fixed;bottom:0;left:0;right:0;max-width:760px;margin:auto;display:flex;justify-content:space-around;background:#111216ee;border-top:1px solid var(--line);padding:9px 4px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+    nav button{border:0;background:none;font-size:10px;padding:5px}nav b{display:block;font-size:20px;margin-bottom:3px}
+    footer{text-align:center;color:#8f805f;font-size:10px;margin:25px 0}
+    @media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+  </style>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <img class="logo" src="https://raw.githubusercontent.com/smeysams-gif/CivilPlus-WebApp/main/logo.png" alt="CivilPlus">
+  <h1>CIVIL PLUS GROUP</h1><p>مرکز تخصصی مهندسی سازه و نرم‌افزار</p><div class="line"></div>
+  <div id="connection" class="badge">در حال بررسی اتصال امن تلگرام...</div>
+</header>
+
+<section id="home">
+  <h2>به سیویل پلاس خوش آمدید</h2>
+  <p>خدمات مهندسی، ثبت سفارش و پیگیری پروژه در یک پنل.</p>
+  <button class="service" onclick="show('design')"><span class="symbol">🏗️</span><span>خدمات طراحی سازه<small>ثبت سفارش، بارگذاری نقشه و پیگیری</small></span><span class="arrow">‹</span></button>
+  <button class="service" onclick="show('account')"><span class="symbol">👤</span><span>پنل اختصاصی مشتریان<small>پروژه‌ها، پرداخت‌ها و پیام‌ها</small></span><span class="arrow">‹</span></button>
+  <button class="service" onclick="show('software')"><span class="symbol">💻</span><span>نرم‌افزارهای CivilPlus<small>مشاهده محصولات و درصد پیشرفت</small></span><span class="arrow">‹</span></button>
+  <button class="service" onclick="show('support')"><span class="symbol">💬</span><span>ارتباط با مدیریت<small>ارسال پیام و پیگیری پاسخ</small></span><span class="arrow">‹</span></button>
+  <div class="notice">برای ثبت سفارش و مشاهده اطلاعات شخصی، پنل باید از داخل ربات رسمی CivilPlus باز شود.</div>
+</section>
+
+<section id="register" class="hidden">
+  <h2>ثبت‌نام مشتری</h2><p>اطلاعات شما به حساب تلگرامتان متصل می‌شود.</p>
+  <div class="panel">
+    <form id="registerForm">
+      <div class="row"><div><label>نام</label><input id="firstName" required maxlength="80"></div><div><label>نام خانوادگی</label><input id="lastName" required maxlength="100"></div></div>
+      <label>شماره تلفن همراه</label><input id="phone" type="tel" inputmode="tel" placeholder="09xxxxxxxxx" required>
+      <label>استان</label><select id="province" required><option value="">انتخاب استان</option></select>
+      <label>شهر</label><select id="city" required disabled><option value="">ابتدا استان را انتخاب کنید</option></select>
+      <label>نوع مشتری</label><select id="customerType" required><option value="">انتخاب کنید</option><option value="شخص حقیقی">شخص حقیقی</option><option value="شخص حقوقی">شخص حقوقی</option></select>
+      <button class="primary" type="submit">ثبت اطلاعات</button>
+    </form>
+  </div>
+</section>
+
+<section id="design" class="hidden">
+  <h2>ثبت سفارش طراحی سازه</h2><p>مشخصات پروژه و فایل‌های معماری را ارسال کنید تا مدیریت بررسی کند.</p>
+  <div id="profileGate" class="notice">برای ثبت سفارش ابتدا ثبت‌نام را تکمیل کنید.</div>
+  <form id="orderForm" class="panel">
+    <label>نام پروژه</label><input id="projectName" required maxlength="150" placeholder="مثلاً ساختمان مسکونی ...">
+    <label>نوع خدمات</label><select id="projectType" required><option value="">انتخاب نوع خدمات</option><option>طراحی سازه بتنی</option><option>طراحی سازه فولادی</option><option>تهیه نقشه‌های اجرایی</option><option>طراحی و نقشه فونداسیون</option><option>کنترل و بررسی نقشه</option><option>سایر خدمات مهندسی</option></select>
+    <div class="row"><div><label>متراژ تقریبی (مترمربع)</label><input id="area" type="number" min="0"></div><div><label>تعداد طبقات</label><input id="floors" placeholder="مثلاً ۵"></div></div>
+    <div class="row"><div><label>استان</label><select id="orderProvince"></select></div><div><label>شهر</label><select id="orderCity"></select></div></div>
+    <label>توضیحات پروژه</label><textarea id="description" placeholder="توضیحات تکمیلی، سیستم سازه‌ای، محدودیت‌ها و..."></textarea>
+    <label>بارگذاری فایل‌ها (حداکثر ۵ فایل، هر فایل ۸ مگابایت)</label><input id="projectFiles" type="file" multiple accept=".pdf,.dwg,.dxf,.zip,.rar,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
+    <button class="primary" type="submit">ارسال سفارش برای بررسی مدیریت</button>
+  </form>
+</section>
+
+<section id="account" class="hidden">
+  <h2>پنل اختصاصی مشتری</h2><div id="profileSummary" class="panel">در حال دریافت اطلاعات...</div>
+  <div class="stats" id="customerStats"></div>
+  <h3>پروژه‌های من</h3><div id="myOrders" class="panel"></div>
+  <h3>پرداخت‌ها و اقساط</h3><div id="myPayments" class="panel"></div>
+  <h3>پیام‌ها</h3><div id="myMessages" class="panel"></div>
+  <button class="secondary" onclick="show('design')">＋ ثبت سفارش جدید</button>
+</section>
+
+<section id="software" class="hidden"><h2>محصولات و نرم‌افزارها</h2><p>درصد پیشرفت توسط مدیریت به‌روزرسانی می‌شود.</p><div id="products"></div></section>
+
+<section id="support" class="hidden">
+  <h2>ارتباط با مدیریت CivilPlus</h2><div class="panel">
+    <label>متن پیام</label><textarea id="supportMessage" maxlength="3000" placeholder="پیام خود را بنویسید..."></textarea>
+    <button class="primary" onclick="sendMessage()">ارسال پیام</button>
+  </div>
+</section>
+
+<section id="admin" class="hidden">
+  <h2>داشبورد مدیریت CivilPlus</h2><div id="adminStats" class="stats"></div>
+  <h3>سفارش‌ها و مدیریت پیشرفت</h3><div id="adminOrders" class="panel"></div>
+  <h3>بررسی فیش‌های پرداخت</h3><div id="adminPayments" class="panel"></div>
+  <h3>مدیریت اقساط</h3><div id="adminInstallments" class="panel"></div>
+  <h3>مدیریت پیشرفت نرم‌افزارها</h3><div id="adminProducts" class="panel"></div>
+  <h3>ارسال پیام به مشتری</h3><div class="panel"><label>شناسه عددی تلگرام مشتری</label><input id="messageTarget" inputmode="numeric"><label>متن پیام</label><textarea id="adminMessage"></textarea><button class="primary" onclick="adminSendMessage()">ارسال پیام</button></div>
+</section>
+
+<footer>CIVILPLUS GROUP © 2026</footer>
+</main>
+<nav>
+  <button onclick="show('home')"><b>⌂</b>خانه</button>
+  <button onclick="show('design')"><b>🏗️</b>سفارش</button>
+  <button onclick="show('account')"><b>👤</b>حساب من</button>
+  <button onclick="show('software')"><b>💻</b>نرم‌افزارها</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+let INIT='', DATA=null, PROVINCES=[], CITIES=[];
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==id));window.scrollTo(0,0);if(id==='account')renderAccount();if(id==='admin'&&DATA?.isAdmin)renderAdmin();}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v){return Number(v||0).toLocaleString('fa-IR')+' تومان';}
+function msg(text,bad=false){const el=$('connection');el.textContent=text;el.className='badge '+(bad?'bad':'ok');}
+function call(name,...args){return new Promise((resolve,reject)=>{if(!window.google?.script?.run)return reject(new Error('برنامه در محیط Google Apps Script اجرا نشده است.'));google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||String(e))))[name](...args);});}
+async function loadLocations(){
+ try{
+  const [p,c]=await Promise.all([
+   fetch('https://raw.githubusercontent.com/sajaddp/list-of-cities-in-Iran/main/dist/json/provinces.json').then(r=>r.json()),
+   fetch('https://raw.githubusercontent.com/sajaddp/list-of-cities-in-Iran/main/dist/json/cities-filtered.json').then(r=>r.json())
+  ]);
+  PROVINCES=p;CITIES=c;
+  ['province','orderProvince'].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML='<option value="">انتخاب استان</option>'+p.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join('');});
+  $('province').onchange=()=>fillCities('province','city');
+  $('orderProvince').onchange=()=>fillCities('orderProvince','orderCity');
+ }catch(e){msg('دریافت فهرست استان‌ها ناموفق بود؛ اتصال اینترنت را بررسی کنید.',true);}
+}
+function fillCities(pid,cid){const p=PROVINCES.find(x=>x.name===$(pid).value);const list=p?CITIES.filter(x=>String(x.province_id)===String(p.id)):[];$(cid).disabled=!p;$(cid).innerHTML='<option value="">انتخاب شهر</option>'+list.map(x=>'<option>'+esc(x.name)+'</option>').join('');}
+function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,mimeType:file.type||'application/octet-stream',data:String(reader.result).split(',')[1]});reader.onerror=reject;reader.readAsDataURL(file);});}
+async function selectedFiles(input){const files=[...input.files];if(files.length>5)throw new Error('حداکثر ۵ فایل انتخاب کنید.');for(const f of files)if(f.size>8*1024*1024)throw new Error('هر فایل باید حداکثر ۸ مگابایت باشد: '+f.name);return Promise.all(files.map(fileToBase64));}
+async function refresh(){try{if(!INIT){msg('پنل را از داخل ربات تلگرام باز کنید.',true);return;}DATA=await call('apiBootstrap',INIT);msg('اتصال امن تلگرام برقرار است');$('profileGate').classList.toggle('hidden',!!DATA.profile);$('profileSummary').innerHTML=DATA.profile?'<b>'+esc(DATA.profile.firstName+' '+DATA.profile.lastName)+'</b><p>'+esc(DATA.profile.phone)+' · '+esc(DATA.profile.province)+'، '+esc(DATA.profile.city)+'</p>':'هنوز ثبت‌نام نکرده‌اید. <button onclick="show(\'register\')">تکمیل ثبت‌نام</button>';if(DATA.isAdmin && !$('adminEntry')){const b=document.createElement('button');b.id='adminEntry';b.className='secondary';b.textContent='ورود به داشبورد مدیریت';b.onclick=()=>show('admin');$('home').appendChild(b);}renderAccount();renderProducts();}catch(e){msg(e.message,true);}}
+$('registerForm').onsubmit=async e=>{e.preventDefault();try{const profile={firstName:$('firstName').value,lastName:$('lastName').value,phone:$('phone').value,province:$('province').value,city:$('city').value,customerType:$('customerType').value};await call('apiRegister',INIT,profile);alert('اطلاعات ثبت شد.');await refresh();show('account');}catch(err){alert(err.message);}};
+$('orderForm').onsubmit=async e=>{e.preventDefault();try{const files=await selectedFiles($('projectFiles'));const payload={projectName:$('projectName').value,projectType:$('projectType').value,area:$('area').value,floors:$('floors').value,province:$('orderProvince').value,city:$('orderCity').value,description:$('description').value,files};const result=await call('apiCreateOrder',INIT,payload);alert('سفارش شما ثبت شد. کد پیگیری: '+result.order.id);$('orderForm').reset();await refresh();show('account');}catch(err){alert(err.message);}};
+async function sendMessage(){try{await call('apiSendMessage',INIT,{message:$('supportMessage').value});$('supportMessage').value='';alert('پیام شما برای مدیریت ارسال شد.');await refresh();}catch(e){alert(e.message);}}
+function renderAccount(){if(!DATA)return;const orders=DATA.orders||[];$('customerStats').innerHTML=[['پروژه‌ها',orders.length],['پرداخت‌های تأییدشده',(DATA.payments||[]).filter(x=>x.status==='تأیید شد').length],['اقساط باز',(DATA.installments||[]).filter(x=>x.status==='پرداخت‌نشده').length],['پیام‌ها',(DATA.messages||[]).length]].map(x=>'<div class="stat">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');$('myOrders').innerHTML=orders.length?orders.map(o=>'<div class="item"><b>'+esc(o.projectName)+'</b><p>'+esc(o.status)+' · '+esc(o.projectType)+'</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,Number(o.progress)||0))+'%"></i></div><p>پیشرفت: '+esc(o.progress)+'٪ · مانده: '+money(o.balance)+'</p>'+(o.controlApproved?'<span class="badge ok">✓ کنترل نقشه تأیید شد</span>':'')+'<div class="actions"><button onclick="paymentForm(\''+o.id+'\')">ارسال فیش پرداخت</button></div><div id="pay-'+o.id+'"></div></div>').join(''):'هنوز پروژه‌ای ثبت نشده است.';$('myPayments').innerHTML=[...(DATA.payments||[]),...(DATA.installments||[])].map(x=>'<div class="item">'+esc(x.title||'پرداخت')+' · '+money(x.amount)+'<p>'+esc(x.status||'')+' '+esc(x.dueDate||'')+'</p></div>').join('')||'سابقه پرداختی وجود ندارد.';$('myMessages').innerHTML=(DATA.messages||[]).map(x=>'<div class="item"><p>'+esc(x.senderRole==='admin'?'مدیریت':'شما')+' · '+esc(x.createdAt)+'</p>'+esc(x.message)+'</div>').join('')||'پیامی وجود ندارد.';}
+function paymentForm(id){$('pay-'+id).innerHTML='<div class="panel"><label>مبلغ واریزی (تومان)</label><input id="amt-'+id+'" type="number" min="1"><label>فیش واریزی</label><input id="proof-'+id+'" type="file" accept=".jpg,.jpeg,.png,.pdf"><button class="primary" onclick="submitPayment(\''+id+'\')">ارسال فیش برای تأیید</button></div>';}
+async function submitPayment(id){try{const files=await selectedFiles($('proof-'+id));await call('apiSubmitPayment',INIT,{orderId:id,amount:$('amt-'+id).value,files});alert('فیش برای بررسی مدیریت ارسال شد.');await refresh();}catch(e){alert(e.message);}}
+function renderProducts(){if(!DATA)return;$('products').innerHTML=(DATA.products||[]).map(p=>'<div class="card"><h3>'+esc(p.name)+'</h3><p>'+esc(p.description)+'</p><div class="bar"><i style="width:'+Number(p.percent||0)+'%"></i></div><p>'+esc(p.percent)+'٪ · '+esc(p.status)+'</p></div>').join('')||'هنوز محصولی ثبت نشده است.';}
+async function renderAdmin(){try{const d=await call('apiAdminDashboard',INIT);$('adminStats').innerHTML=Object.entries(d.stats).map(([k,v])=>'<div class="stat">'+esc(k)+'<strong>'+esc(v)+'</strong></div>').join('');$('adminOrders').innerHTML=d.orders.map(o=>'<div class="item"><b>'+esc(o.projectName)+'</b><p>'+esc(o.status)+' · '+esc(o.telegramId)+'</p><div class="row"><input id="prog-'+o.id+'" type="number" min="0" max="100" value="'+esc(o.progress)+'" placeholder="درصد"><input id="quote-'+o.id+'" type="number" min="0" value="'+esc(o.quoteAmount)+'" placeholder="هزینه کل"></div><div class="row"><input id="start-'+o.id+'" type="date" value="'+esc(o.startDate)+'"><input id="end-'+o.id+'" type="date" value="'+esc(o.endDate)+'"></div><select id="status-'+o.id+'"><option>'+esc(o.status)+'</option><option>در حال بررسی</option><option>در حال طراحی</option><option>در انتظار کنترل نقشه</option><option>تکمیل‌شده</option><option>رد شده</option></select><label><input id="control-'+o.id+'" type="checkbox" '+(o.controlApproved?'checked':'')+'> کنترل نقشه تأیید شده</label><button onclick="saveOrder(\''+o.id+'\')">ذخیره و اطلاع به مشتری</button><button onclick="installmentForm(\''+o.id+'\')">تعریف قسط</button><div id="inst-'+o.id+'"></div></div>').join('')||'سفارشی ثبت نشده است.';$('adminPayments').innerHTML=d.payments.filter(p=>p.status==='در انتظار تأیید').map(p=>'<div class="item">'+money(p.amount)+' · '+esc(p.orderId)+'<p><a target="_blank" href="'+esc(p.proofUrl)+'">مشاهده فیش</a></p><button onclick="reviewPayment(\''+p.id+'\',true)">تأیید پرداخت</button><button onclick="reviewPayment(\''+p.id+'\',false)">رد پرداخت</button></div>').join('')||'فیش در انتظار بررسی وجود ندارد.';$('adminInstallments').innerHTML=d.installments.map(i=>'<div class="item">'+esc(i.title)+' · '+money(i.amount)+' · '+esc(i.dueDate)+' · '+esc(i.status)+'</div>').join('')||'قسطی ثبت نشده است.';$('adminProducts').innerHTML=d.products.map(p=>'<div class="item"><b>'+esc(p.name)+'</b><div class="row"><input id="product-'+p.id+'" type="number" min="0" max="100" value="'+esc(p.percent)+'"><input id="pstatus-'+p.id+'" value="'+esc(p.status)+'"></div><button onclick="saveProduct(\''+p.id+'\')">ذخیره پیشرفت</button></div>').join('');}catch(e){alert(e.message);}}
+async function saveOrder(id){try{await call('apiAdminUpdateOrder',INIT,{orderId:id,progress:$('prog-'+id).value,quoteAmount:$('quote-'+id).value,startDate:$('start-'+id).value,endDate:$('end-'+id).value,status:$('status-'+id).value,controlApproved:$('control-'+id).checked});alert('اطلاعات پروژه ذخیره و به مشتری اعلام شد.');renderAdmin();}catch(e){alert(e.message);}}
+function installmentForm(id){$('inst-'+id).innerHTML='<div class="panel"><input id="ititle-'+id+'" placeholder="عنوان قسط"><input id="iamt-'+id+'" type="number" placeholder="مبلغ"><input id="idate-'+id+'" type="date"><button onclick="addInstallment(\''+id+'\')">ثبت قسط و اطلاع به مشتری</button></div>';}
+async function addInstallment(id){try{await call('apiAdminAddInstallment',INIT,{orderId:id,title:$('ititle-'+id).value,amount:$('iamt-'+id).value,dueDate:$('idate-'+id).value});alert('قسط ثبت شد.');renderAdmin();}catch(e){alert(e.message);}}
+async function reviewPayment(id,approved){try{await call('apiAdminReviewPayment',INIT,{paymentId:id,approved});alert('بررسی پرداخت ثبت شد.');renderAdmin();}catch(e){alert(e.message);}}
+async function saveProduct(id){try{await call('apiAdminUpdateProduct',INIT,{productId:id,percent:$('product-'+id).value,status:$('pstatus-'+id).value});alert('پیشرفت محصول ذخیره شد.');await refresh();renderAdmin();}catch(e){alert(e.message);}}
+async function adminSendMessage(){try{await call('apiSendMessage',INIT,{telegramId:$('messageTarget').value,message:$('adminMessage').value});$('adminMessage').value='';alert('پیام ارسال شد.');}catch(e){alert(e.message);}}
+(async function init(){try{tg?.ready();tg?.expand();INIT=tg?.initData||'';await loadLocations();if(!INIT){msg('برای استفاده، پنل را از دکمه داخل ربات باز کنید.',true);return;}await refresh();}catch(e){msg(e.message,true);}})();
+</script>
+</body></html>
