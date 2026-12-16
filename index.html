@@ -7,119 +7,277 @@
 <title>CivilPlus Group</title>
 <style>
 *{box-sizing:border-box}
+:root{
+--gold:#e4ba60;
+--light:#ffe4a0;
+--dark:#090a0d;
+--muted:#a9a39a;
+}
 body{
 margin:0;
-background:#080809;
-color:#eac66e;
+background:var(--dark);
+color:#fff;
 font-family:Tahoma,Arial,sans-serif;
-text-align:center;
 }
 main{
-max-width:480px;
+max-width:560px;
 margin:auto;
-padding:25px 20px;
+padding:20px 18px 100px;
 min-height:100vh;
-background:radial-gradient(ellipse at top,#302517,#090909 60%);
+background:radial-gradient(ellipse at top,#352817 0%,#090a0d 48%);
 }
+header{text-align:center;padding:15px 0 25px}
 .logo{
-width:150px;
-height:150px;
+width:130px;
+height:130px;
+object-fit:contain;
 border-radius:50%;
-object-fit:cover;
-box-shadow:0 0 30px #b58b3844;
+filter:drop-shadow(0 0 20px #c79b4244);
 }
-h1{font-size:25px;margin-bottom:10px}
-p{color:#c4bba8;font-size:13px;line-height:2}
+h1{
+font-size:25px;
+letter-spacing:2px;
+color:var(--light);
+margin:18px 0 8px;
+}
+.subtitle{color:var(--muted);font-size:12px}
+.line{
+height:1px;
+margin:20px 0;
+background:linear-gradient(90deg,transparent,#b58a40,transparent);
+}
+.welcome{
+font-size:19px;
+color:var(--light);
+margin-bottom:8px;
+}
+.description{
+color:var(--muted);
+font-size:12px;
+line-height:2;
+margin-bottom:20px;
+}
 button{
-width:100%;
-padding:20px 12px;
-margin:7px 0;
-border:1px solid #97753c;
-border-radius:15px;
-background:linear-gradient(135deg,#262017,#111);
-color:#f4d58c;
 font-family:inherit;
-font-size:16px;
 cursor:pointer;
+color:var(--light);
 }
-button:hover{background:#392d18}
-small{
+.service{
+width:100%;
+display:flex;
+align-items:center;
+gap:15px;
+padding:22px 15px;
+margin-bottom:14px;
+border:1px solid #806436;
+border-radius:18px;
+background:linear-gradient(135deg,#272117,#111318);
+text-align:right;
+box-shadow:0 6px 20px #0005;
+}
+.service:hover,.tile:hover{
+border-color:var(--gold);
+background:#302717;
+}
+.symbol{
+width:48px;
+height:48px;
+display:grid;
+place-items:center;
+border:1px solid #98763b;
+border-radius:13px;
+background:#c59b3020;
+font-size:24px;
+flex-shrink:0;
+}
+.service strong{font-size:16px}
+.service small{
 display:block;
-color:#c4bba8;
-margin-top:10px;
 font-size:11px;
+margin-top:9px;
+color:var(--muted);
+line-height:1.8;
 }
+.arrow{
+margin-right:auto;
+font-size:23px;
+color:var(--gold);
+}
+h2{font-size:19px;color:var(--gold)}
 .grid{
 display:grid;
-grid-template-columns:1fr 1fr;
-gap:10px;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+}
+.tile{
+min-height:105px;
+border:1px solid #544529;
+border-radius:15px;
+background:linear-gradient(145deg,#1d1b17,#111216);
+padding:15px 8px;
+font-size:12px;
+line-height:1.8;
+}
+.tile span{
+display:block;
+font-size:24px;
+margin-bottom:9px;
+}
+nav{
+position:fixed;
+bottom:0;
+left:50%;
+transform:translateX(-50%);
+width:100%;
+max-width:560px;
+display:flex;
+justify-content:space-around;
+background:#111216;
+border-top:1px solid #806436;
+padding:12px 4px 18px;
+}
+nav button{
+border:0;
+background:transparent;
+font-size:10px;
+}
+nav span{display:block;font-size:23px;margin-bottom:5px}
+nav button.active{color:#fff0b9}
+.notice{
+padding:15px;
+border:1px solid #625033;
+border-radius:12px;
+color:var(--gold);
+font-size:12px;
+line-height:2;
+margin-top:20px;
 }
 footer{
-margin-top:35px;
-font-size:11px;
+text-align:center;
+margin-top:28px;
+font-size:10px;
+letter-spacing:2px;
 color:#99845e;
 }
-section[hidden]{display:none}
+section[hidden],.notice[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-<img class="logo" src="logo.png" alt="CivilPlus">
+<header>
+<img class="logo" src="logo.png" alt="CivilPlus Group">
 <h1>CIVIL PLUS GROUP</h1>
-<p>مرکز تخصصی مهندسی سازه و نرم‌افزار</p>
+<div class="subtitle">STRUCTURAL ENGINEERING & SOFTWARE</div>
+<div class="line"></div>
+</header>
 
 <section id="home">
-<button onclick="go('software')">
-💻 خدمات نرم‌افزار
-<small>خرید، اشتراک، آموزش و پشتیبانی</small>
+<div class="welcome">مهندس عزیز، خوش آمدید</div>
+<div class="description">
+مرکز تخصصی خدمات مهندسی سازه و نرم‌افزار سیویل پلاس
+</div>
+
+<button class="service" onclick="go('software')">
+<div class="symbol">💻</div>
+<div>
+<strong>خدمات نرم‌افزار</strong>
+<small>خرید، مدیریت اشتراک، آموزش و پشتیبانی</small>
+</div>
+<div class="arrow">‹</div>
 </button>
-<button onclick="go('design')">
-🏗 طراحی سازه
-<small>ثبت سفارش، استعلام و پیگیری پروژه</small>
+
+<button class="service" onclick="go('design')">
+<div class="symbol">🏗</div>
+<div>
+<strong>خدمات طراحی سازه</strong>
+<small>استعلام هزینه، ثبت سفارش و پیگیری پروژه</small>
+</div>
+<div class="arrow">‹</div>
+</button>
+
+<button class="service" onclick="go('account')">
+<div class="symbol">👤</div>
+<div>
+<strong>پنل اختصاصی من</strong>
+<small>مدیریت پروژه‌ها، اشتراک و امور مالی</small>
+</div>
+<div class="arrow">‹</div>
 </button>
 </section>
 
 <section id="software" hidden>
-<h2>خدمات نرم‌افزار</h2>
+<h2>خدمات نرم‌افزار CivilPlus</h2>
 <div class="grid">
-<button onclick="preview()">خرید و تمدید اشتراک</button>
-<button onclick="preview()">اشتراک من</button>
-<button onclick="preview()">دانلود نرم‌افزار</button>
-<button onclick="preview()">آموزش</button>
-<button onclick="preview()">دستیار هوشمند</button>
-<button onclick="preview()">پشتیبانی</button>
-<button onclick="preview()">انتقال لایسنس</button>
-<button onclick="go('home')">بازگشت</button>
+<button class="tile" onclick="preview()"><span>🛒</span>خرید و تمدید اشتراک</button>
+<button class="tile" onclick="preview()"><span>🔑</span>اشتراک من</button>
+<button class="tile" onclick="preview()"><span>📥</span>دانلود نرم‌افزار</button>
+<button class="tile" onclick="preview()"><span>🎓</span>مرکز آموزش</button>
+<button class="tile" onclick="preview()"><span>🤖</span>دستیار هوشمند</button>
+<button class="tile" onclick="preview()"><span>🎧</span>پشتیبانی</button>
+<button class="tile" onclick="preview()"><span>🔄</span>انتقال لایسنس</button>
+<button class="tile" onclick="go('home')"><span>↩</span>بازگشت</button>
 </div>
 </section>
 
 <section id="design" hidden>
-<h2>خدمات طراحی سازه</h2>
+<h2>خدمات تخصصی طراحی سازه</h2>
 <div class="grid">
-<button onclick="preview()">ثبت سفارش</button>
-<button onclick="preview()">استعلام هزینه</button>
-<button onclick="preview()">پیشرفت پروژه</button>
-<button onclick="preview()">وضعیت مالی</button>
-<button onclick="preview()">دریافت نقشه‌ها</button>
-<button onclick="preview()">ارتباط با مهندس</button>
-<button onclick="go('home')">بازگشت</button>
+<button class="tile" onclick="preview()"><span>📝</span>ثبت سفارش جدید</button>
+<button class="tile" onclick="preview()"><span>🧮</span>استعلام هزینه</button>
+<button class="tile" onclick="preview()"><span>📊</span>پیشرفت پروژه</button>
+<button class="tile" onclick="preview()"><span>📅</span>زمان‌بندی پروژه</button>
+<button class="tile" onclick="preview()"><span>✅</span>تأیید کنترل نقشه</button>
+<button class="tile" onclick="preview()"><span>💳</span>وضعیت مالی</button>
+<button class="tile" onclick="preview()"><span>📁</span>دریافت مدارک</button>
+<button class="tile" onclick="preview()"><span>👷</span>ارتباط با مهندس</button>
 </div>
 </section>
 
-<p id="notice"></p>
-<footer>CIVILPLUS GROUP © 2026</footer>
+<section id="account" hidden>
+<h2>پنل اختصاصی مشتری</h2>
+<div class="grid">
+<button class="tile" onclick="preview()"><span>👤</span>اطلاعات کاربری</button>
+<button class="tile" onclick="preview()"><span>🏢</span>پروژه‌های من</button>
+<button class="tile" onclick="preview()"><span>🔐</span>لایسنس‌های من</button>
+<button class="tile" onclick="preview()"><span>💳</span>سوابق پرداخت</button>
+<button class="tile" onclick="preview()"><span>🔔</span>اعلان‌ها</button>
+<button class="tile" onclick="preview()"><span>💬</span>پیام‌های پشتیبانی</button>
+</div>
+</section>
+
+<div class="notice" id="notice" hidden>
+این بخش فعلاً در مرحله توسعه است.
+</div>
+
+<footer>
+CIVILPLUS GROUP © 2026
+<br><br>
+VERSION 1.0 — DESIGN PREVIEW
+</footer>
 </main>
+
+<nav>
+<button data-page="home" onclick="go('home')"><span>⌂</span>خانه</button>
+<button data-page="software" onclick="go('software')"><span>💻</span>نرم‌افزار</button>
+<button data-page="design" onclick="go('design')"><span>🏗</span>طراحی سازه</button>
+<button data-page="account" onclick="go('account')"><span>👤</span>حساب من</button>
+</nav>
+
 <script>
 function go(id){
 document.querySelectorAll('section').forEach(s=>{
 s.hidden=s.id!==id;
 });
-document.getElementById('notice').textContent='';
+document.querySelectorAll('nav button').forEach(b=>{
+b.classList.toggle('active',b.dataset.page===id);
+});
+document.getElementById('notice').hidden=true;
+window.scrollTo(0,0);
 }
 function preview(){
-document.getElementById('notice').textContent=
-'این بخش فعلاً در مرحله طراحی است.';
+document.getElementById('notice').hidden=false;
 }
+go('home');
 </script>
 </body>
 </html>
