@@ -555,5 +555,145 @@ try {
 
 })();
 </script>
+  
+<script>
+(function(){
+  if(document.getElementById('analytics')) return;
+
+  const style=document.createElement('style');
+  style.textContent=`
+    #analytics{animation:anEnter .55s ease both}
+    @keyframes anEnter{
+      from{opacity:0;transform:translateY(18px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    .an-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;margin:18px 0
+    }
+    .an-card{
+      padding:17px;border:1px solid #806436;
+      border-radius:17px;
+      background:linear-gradient(145deg,#282116,#121316);
+      position:relative;overflow:hidden
+    }
+    .an-card:after{
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(110deg,transparent,#ffffff0b,transparent);
+      transform:translateX(-100%);
+      animation:anShine 4s infinite
+    }
+    @keyframes anShine{
+      100%{transform:translateX(100%)}
+    }
+    .an-value{
+      font-size:29px;font-weight:bold;
+      color:#f2ce7a;margin-top:12px
+    }
+    .an-label{font-size:11px;color:#c5b99f}
+    .an-status{
+      border:1px solid #806436;
+      color:#e4ba60;border-radius:20px;
+      padding:9px 12px;font-size:11px;
+      display:inline-block;margin:8px 0
+    }
+    .an-row{
+      display:flex;justify-content:space-between;
+      padding:14px 3px;border-bottom:1px solid #383027;
+      font-size:12px
+    }
+    .an-empty{
+      text-align:center;padding:30px 15px;
+      border:1px dashed #806436;border-radius:16px;
+      color:#c7b58d;margin:15px 0;
+      line-height:2
+    }
+    .an-pulse{
+      display:inline-block;width:9px;height:9px;
+      border-radius:50%;background:#d6a844;
+      box-shadow:0 0 12px #d6a844;
+      animation:anPulse 1.5s infinite
+    }
+    @keyframes anPulse{
+      50%{opacity:.3;box-shadow:0 0 2px #d6a844}
+    }
+    .an-back{
+      width:100%;padding:13px;margin-top:12px
+    }
+  `;
+  document.head.append(style);
+
+  const section=document.createElement('section');
+  section.id='analytics';
+  section.hidden=true;
+
+  section.innerHTML=`
+    <h2>📊 داشبورد مدیریت CivilPlus</h2>
+    <p>مرکز تحلیل بازدید و رفتار کاربران</p>
+
+    <div class="an-status">
+      <span class="an-pulse"></span>
+      در انتظار اتصال داده‌های واقعی
+    </div>
+
+    <div class="an-grid">
+      <div class="an-card">
+        <div class="an-label">بازدید امروز</div>
+        <div class="an-value">—</div>
+      </div>
+      <div class="an-card">
+        <div class="an-label">کاربران یکتا</div>
+        <div class="an-value">—</div>
+      </div>
+      <div class="an-card">
+        <div class="an-label">بازدید هفتگی</div>
+        <div class="an-value">—</div>
+      </div>
+      <div class="an-card">
+        <div class="an-label">بازدید ماهانه</div>
+        <div class="an-value">—</div>
+      </div>
+    </div>
+
+    <h3>تحلیل بازدید بخش‌ها</h3>
+
+    <div class="panel">
+      <div class="an-row"><span>🏠 صفحه اصلی</span><b>—</b></div>
+      <div class="an-row"><span>💻 نرم‌افزارها</span><b>—</b></div>
+      <div class="an-row"><span>🏗 طراحی سازه</span><b>—</b></div>
+      <div class="an-row"><span>📝 ثبت‌نام</span><b>—</b></div>
+      <div class="an-row"><span>👤 پنل مشتریان</span><b>—</b></div>
+      <div class="an-row"><span>🎧 پشتیبانی</span><b>—</b></div>
+    </div>
+
+    <h3>نمودار بازدید روزانه</h3>
+    <div class="an-empty">
+      <div style="font-size:38px">📈</div>
+      نمودار تعاملی پس از اتصال سرور آمار فعال می‌شود.
+    </div>
+
+    <button class="service an-back" onclick="go('account')">
+      بازگشت به پنل مدیریت
+    </button>
+  `;
+
+  const main=document.querySelector('main');
+  const account=document.getElementById('account');
+  const footer=main?.querySelector('footer');
+
+  if(main && account){
+    main.insertBefore(section,footer);
+    const grid=account.querySelector('.grid');
+    if(grid){
+      const btn=document.createElement('button');
+      btn.className='tile';
+      btn.innerHTML='<span>📊</span>داشبورد آمار مدیریت';
+      btn.onclick=()=>go('analytics');
+      grid.append(btn);
+    }
+  }
+})();
+</script>
 </body>
 </html>
