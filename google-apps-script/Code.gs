@@ -451,7 +451,8 @@ function authenticate_(initData) {
   if (!receivedHash) throw new Error('اطلاعات احراز هویت تلگرام معتبر نیست.');
   delete params.hash;
   const dataCheck = Object.keys(params).sort().map(k => k+'='+params[k]).join('\n');
-  const secret = Utilities.computeHmacSha256Signature('WebAppData', token);
+  // Telegram's required secret key is HMAC_SHA256(bot_token, key='WebAppData').
+  const secret = Utilities.computeHmacSha256Signature(token, 'WebAppData');
   const calculated = bytesToHex_(Utilities.computeHmacSha256Signature(dataCheck, secret));
   if (!constantTimeEqual_(calculated, receivedHash)) throw new Error('تأیید هویت تلگرام ناموفق بود.');
   const authDate = Number(params.auth_date || 0);
