@@ -64,6 +64,7 @@ Copy the deployed URL and set it as Script Property `WEB_APP_URL`. Run `configur
 - This version limits each upload to 8 MB, at most 5 files per request and 20 MB total.
 - Uploaded project files remain private in the Drive account; only administrators with Drive access can view them.
 - Telegram authentication is verified on every API operation. The Web App must be opened from Telegram; opening the URL in an ordinary browser does not authenticate a customer.
+- Owner-only maintenance functions (`setupCivilPlus`, `configureTelegramMenu`, `testTelegramConnection`, and manual `sendPaymentReminders`) verify that they are being run by the project owner from the Apps Script editor. The scheduled reminder trigger calls a private handler, not a public Web App function.
 - Before production use, configure a custom domain if desired, restrict admin IDs carefully, test the reminder timezone and Drive permissions, and review Apps Script quotas.
 - This implementation is an initial functional foundation. It does not include online payment-gateway integration, automatic reconciliation of bank transfers, or a legal/tax accounting ledger.
 - Do not use real customer files or financial data until deployment and access-control tests are complete.
