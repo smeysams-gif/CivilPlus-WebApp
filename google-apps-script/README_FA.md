@@ -33,8 +33,11 @@ In Apps Script: **Project Settings → Script Properties**, add:
 - `BOT_TOKEN`: the existing Telegram bot token (keep private; do not paste it into GitHub or chat)
 - `ADMIN_TELEGRAM_IDS`: the administrator's numeric Telegram ID (one or more IDs separated by commas)
 - `WEB_APP_URL`: leave empty until deployment; then set it to the deployed Web App URL
+- `OWNER_EMAIL`: set automatically the first time `setupCivilPlus` runs; do not edit it manually.
 
 Do not add the bot token to `Index.html`, GitHub, a public sheet, or a browser-side JavaScript file.
+
+If Google displays **Google hasn't verified this app** while you authorize your own Apps Script project, this is the OAuth consent warning for an unverified project. Proceed only when the signed-in account is the account that owns the script and you have reviewed the code and requested permissions. This warning is separate from Telegram authentication; customers should open the deployed portal from the Telegram bot and should not be asked to authorize the owner's Google Drive.
 
 ### 3. Initialize storage
 
