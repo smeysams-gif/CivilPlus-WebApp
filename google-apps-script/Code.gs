@@ -372,7 +372,7 @@ function apiAdminReviewPayment(initData, payload) {
 
   const message = approved
     ? '✅ پرداخت شما به مبلغ '+formatMoney_(payment.amount)+' برای پروژه تأیید شد.'
-    : '⚠️ پرداخت شما نیاز به بررسی مجدد دارد.\\nتوضیح مدیریت: '+clean_(payload.adminNote || 'لطفاً با پشتیبانی تماس بگیرید.',500);
+    : '⚠️ پرداخت شما نیاز به بررسی مجدد دارد.\nتوضیح مدیریت: '+clean_(payload.adminNote || 'لطفاً با پشتیبانی تماس بگیرید.',500);
   sendTelegramMessage_(payment.telegramId, message);
   audit_(String(auth.user.id), approved ? 'approve_payment' : 'reject_payment', payment.id, '');
   return {success:true};
